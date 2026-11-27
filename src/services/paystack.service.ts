@@ -471,7 +471,7 @@ export async function initializePaystackTransaction(
       continue;
     }
 
-    const reference = `SOIBI-${historyId}-${Date.now()}-${randomUUID().replaceAll('-', '')}`;
+    const reference = `ALEVA-${historyId}-${Date.now()}-${randomUUID().replaceAll('-', '')}`;
     let inserted: { id: string } | undefined;
     try {
       const result = await pool.query<{ id: string }>(

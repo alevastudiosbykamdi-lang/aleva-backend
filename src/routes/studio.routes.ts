@@ -1,0 +1,14 @@
+import { Router } from 'express';
+import { getStudioService, listServiceInspirations, listStudioMoods, listStudioServices } from '../controllers/studio.controller.js';
+import { listPublicStudioAvailability } from '../controllers/studio-availability.controller.js';
+import bookingRoutes from './studio-booking.routes.js';
+import customerGalleryRoutes from './studio-customer-gallery.routes.js';
+const router = Router();
+router.get('/services', listStudioServices);
+router.get('/services/:slug/inspirations', listServiceInspirations);
+router.get('/services/:slug', getStudioService);
+router.get('/moods', listStudioMoods);
+router.get('/availability', listPublicStudioAvailability);
+router.use('/bookings', bookingRoutes);
+router.use('/galleries', customerGalleryRoutes);
+export default router;

@@ -1,7 +1,7 @@
 {
-  "name": "sbs-backend",
+  "name": "aleva-backend",
   "version": "1.0.0",
-  "description": "Soibi — Backend API",
+  "description": "Aleva Backend API",
   "type": "module",
   "main": "dist/server.js",
   "scripts": {

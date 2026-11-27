@@ -1,0 +1,60 @@
+import type { NextFunction, Response } from 'express';
+import type { MaybeAuthenticatedRequest } from '../types/api.types.js';
+import { AppError } from '../utils/AppError.js';
+import { HttpStatus } from '../types/api.types.js';
+import { sendSuccess } from '../utils/response.js';
+import {
+  createMyStudioBookingDraft, getMyStudioBookingDraft, getMySubmittedStudioBooking,
+  getSubmittedStudioBookingAdmin, listAllSubmittedStudioBookings,
+  listMyStudioBookingDrafts, listMySubmittedStudioBookings, setSubmittedStudioBookingStatus,
+  submitMyStudioBookingDraft, updateMyStudioBookingDraft,
+} from '../services/studio-booking.service.js';
+import { updateStudioBookingDraftSchema } from '../validators/studio-booking.validator.js';
+import { adminStudioBookingQuerySchema, updateStudioBookingStatusSchema } from '../validators/studio-booking-admin.validator.js';
+
+function customerId(req: MaybeAuthenticatedRequest): string {
+  if (!req.user || req.user.role !== 'customer') throw AppError.unauthorized('Customer authentication required');
+  return req.user.id;
+}
+export async function createBookingDraft(req: MaybeAuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+  try { sendSuccess(res, 'Studio booking draft created', await createMyStudioBookingDraft(customerId(req)), HttpStatus.CREATED); } catch (error) { next(error); }
+}
+export async function listBookingDrafts(req: MaybeAuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+  try { sendSuccess(res, 'Studio booking drafts retrieved', await listMyStudioBookingDrafts(customerId(req))); } catch (error) { next(error); }
+}
+export async function listMyBookings(req: MaybeAuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+  try { sendSuccess(res, 'Studio bookings retrieved', await listMySubmittedStudioBookings(customerId(req))); } catch (error) { next(error); }
+}
+export async function getBookingDraft(req: MaybeAuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+  try { sendSuccess(res, 'Studio booking draft retrieved', await getMyStudioBookingDraft(customerId(req), req.params['id'] as string)); } catch (error) { next(error); }
+}
+export async function updateBookingDraft(req: MaybeAuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const parsed = updateStudioBookingDraftSchema.safeParse(req.body);
+    if (!parsed.success) throw AppError.badRequest(parsed.error.issues[0]?.message ?? 'Invalid booking draft update');
+    sendSuccess(res, 'Studio booking draft updated', await updateMyStudioBookingDraft(customerId(req), req.params['id'] as string, parsed.data));
+  } catch (error) { next(error); }
+}
+export async function submitBookingDraft(req: MaybeAuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+  try { sendSuccess(res, 'Studio booking submitted for review', await submitMyStudioBookingDraft(customerId(req), req.params['id'] as string)); } catch (error) { next(error); }
+}
+export async function getBooking(req: MaybeAuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+  try { sendSuccess(res, 'Studio booking retrieved', await getMySubmittedStudioBooking(customerId(req), req.params['id'] as string)); } catch (error) { next(error); }
+}
+export async function listAdminStudioBookings(req: MaybeAuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const parsed = adminStudioBookingQuerySchema.safeParse(req.query);
+    if (!parsed.success) throw AppError.badRequest(parsed.error.issues[0]?.message ?? 'Invalid booking filters');
+    sendSuccess(res, 'Studio bookings retrieved', await listAllSubmittedStudioBookings(parsed.data));
+  } catch (error) { next(error); }
+}
+export async function getAdminStudioBooking(req: MaybeAuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+  try { sendSuccess(res, 'Studio booking retrieved', await getSubmittedStudioBookingAdmin(req.params['id'] as string)); } catch (error) { next(error); }
+}
+export async function updateAdminStudioBookingStatus(req: MaybeAuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const parsed = updateStudioBookingStatusSchema.safeParse(req.body);
+    if (!parsed.success) throw AppError.badRequest(parsed.error.issues[0]?.message ?? 'Invalid booking status');
+    sendSuccess(res, 'Studio booking status updated', await setSubmittedStudioBookingStatus(req.params['id'] as string, parsed.data.status));
+  } catch (error) { next(error); }
+}

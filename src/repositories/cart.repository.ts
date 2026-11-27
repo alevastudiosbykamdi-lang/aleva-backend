@@ -46,7 +46,7 @@ async function createCartHistory(client: PoolClient, data: CartHistoryInsert): P
     `SELECT COUNT(*) AS total FROM cart_history WHERE EXTRACT(YEAR FROM created_at) = $1`, [year],
   );
   const count = parseInt((countResult.rows[0] as Record<string, unknown>)['total'] as string, 10);
-  const orderNumber = `SOIBI-${year}-C${String(count + 1).padStart(5, '0')}`;
+  const orderNumber = `ALEVA-${year}-C${String(count + 1).padStart(5, '0')}`;
   const result = await client.query(
     `INSERT INTO cart_history
        (original_cart_id, profile_id, is_guest, guest_name, guest_email, guest_phone, items, total_snapshot, currency,

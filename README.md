@@ -1,8 +1,8 @@
-# Soibi Backend API
+# Aleva Backend API
 
 ## Overview
 
-The Soibi Backend API powers the Soibi ecommerce platform. It provides product discovery and management, quotes, customer carts and favorites, contact and academy forms, gallery and blog content, and role-protected administration endpoints.
+Aleva Backend API powers Aleva ecommerce platform. It provides product discovery and management, quotes, customer carts and favorites, contact and academy forms, gallery and blog content, and role-protected administration endpoints.
 
 The application is built with:
 
@@ -26,11 +26,11 @@ All API responses use a consistent JSON envelope with `success`, `message`, and 
 - Admin product management, images, variants, and collection assignments
 - Public gallery with admin gallery management
 - Guest andz authenticated quote submission with contact preference and email notifications - Contact submissions and admin review
-- Soibi Academy registrations and admin review
+- Aleva Academy registrations and admin review
 - Authenticated customer carts with price snapshots, submission lifecycle, and cart history
 - One-time guest cart submissions, stored alongside customer cart orders
 - Authenticated product favorites
-- Internal email notifications to Soibi on every quote and cart submission
+- Internal email notifications to Aleva on every quote and cart submission
 
 ---
 
@@ -99,6 +99,7 @@ All variables below are required by the current runtime configuration unless a d
 | --- | --- | --- |
 | `PORT` | No (defaults to `5000`) | HTTP port used by Express. Development is currently configured to use `5001`. |
 | `NODE_ENV` | No (defaults to `development`) | Application environment; enables production database SSL behavior when set to `production`. |
+| `STUDIO_TIME_ZONE` | No (defaults to `Africa/Lagos`) | IANA timezone used to decide whether Studio dates and same-day slots are still in the future. |
 | `DATABASE_URL` | Yes | PostgreSQL connection string. |
 | `JWT_SECRET` | Yes | Application JWT configuration value. |
 | `JWT_EXPIRES_IN` | No (defaults to `7d`) | Application JWT expiry configuration. |
@@ -111,13 +112,14 @@ All variables below are required by the current runtime configuration unless a d
 | `LIVE_URL` | Yes | Live customer storefront URL used as the base for all customer tracking links; also allowed by CORS. Set this to the production storefront URL. |
 | `RESEND_API_KEY` | Yes | Resend API key used to send transactional notifications. |
 | `RESEND_FROM_EMAIL` | Yes | A `Display Name <address@verified-domain>` sender accepted by Resend. |
-| `NOTIFICATION_EMAIL` | No (defaults to `thesoibifashion@gmail.com`) | Recipient address for all internal order and quote notifications. |
+| `NOTIFICATION_EMAIL` | No (defaults to empty) | Recipient address for all internal order and quote notifications. |
 
 Example:
 
 ```env
 PORT=5001
 NODE_ENV=development
+STUDIO_TIME_ZONE=Africa/Lagos
 DATABASE_URL=postgresql://...
 JWT_SECRET=...
 JWT_EXPIRES_IN=7d
@@ -129,8 +131,8 @@ FRONTEND_URL=http://localhost:3000
 ADMIN_URL=http://localhost:3001
 LIVE_URL=http://localhost:3000
 RESEND_API_KEY=re_...
-RESEND_FROM_EMAIL="Soibi <orders@example.com>"
-NOTIFICATION_EMAIL=thesoibifashion@gmail.com
+RESEND_FROM_EMAIL="Aleva <orders@example.com>"
+NOTIFICATION_EMAIL=
 ```
 
 ---
@@ -165,13 +167,13 @@ Google Sign-In is an additional authentication method. Start the browser flow at
 4. Generate a separate high-entropy value for `GOOGLE_OAUTH_STATE_SECRET`. The backend uses it only to sign a ten-minute, HTTP-only OAuth state cookie and clears that cookie at the callback.
 5. Apply `016_google_oauth_profiles.sql` once through the Pxxl SQL console or your normal migration process before using Google Sign-In. Do not rerun migrations `001`–`015` on an already-migrated database.
 
-The implementation uses Google’s authorization-code flow with `openid email profile` scopes and accepts only Google accounts whose email is verified. A profile is found by Google subject first, then an existing matching Soibi email account is linked; otherwise a new customer profile is created. See Google’s [web-server OAuth guide](https://developers.google.com/identity/protocols/oauth2/web-server) and [OpenID Connect reference](https://developers.google.com/identity/openid-connect/reference) for Cloud configuration details.
+The implementation uses Google’s authorization-code flow with `openid email profile` scopes and accepts only Google accounts whose email is verified. A profile is found by Google subject first, then an existing matching Aleva email account is linked; otherwise a new customer profile is created. See Google’s [web-server OAuth guide](https://developers.google.com/identity/protocols/oauth2/web-server) and [OpenID Connect reference](https://developers.google.com/identity/openid-connect/reference) for Cloud configuration details.
 
 ---
 
 ## Email Notifications
 
-After every successful quote submission and cart submission, the backend sends settings-controlled HTML notifications to Soibi and to the customer when the respective notification setting is enabled. The customer email is sent to `guestEmail` for guest quotes, to the authenticated account email for customer quotes, and to the authenticated account email for cart submissions.
+After every successful quote submission and cart submission, the backend sends settings-controlled HTML notifications to Aleva and to the customer when the respective notification setting is enabled. The customer email is sent to `guestEmail` for guest quotes, to the authenticated account email for customer quotes, and to the authenticated account email for cart submissions.
 
 Customer emails include the customer name, order/reference number, status, item details, available total, and a tracking link built from `LIVE_URL`: `/tracking/quote/:orderNumber` for quotes and `/tracking/cart/:orderNumber` for cart orders. Internal emails retain the customer/contact details, order details, and exact admin dashboard link built from `ADMIN_URL`.
 
@@ -190,7 +192,7 @@ Base URL examples below assume `http://localhost:5001`.
 Authentication labels:
 
 - **Public** — no token required.
-- **Customer token** — any valid authenticated Soibi user token.
+- **Customer token** — any valid authenticated Aleva user token.
 - **Admin/Super Admin token** — valid authenticated token with `admin` or `super_admin` role.
 
 ## Health
@@ -208,7 +210,7 @@ Authentication labels:
 | `POST` | `/api/auth/verify-code` | Public | Verifies `email` and `code`, creates a customer profile if needed, and returns a Bearer access token. |
 | `GET` | `/api/auth/google` | Public | Starts the Google OAuth authorization-code flow. |
 | `GET` | `/api/auth/google/callback` | Public | Validates the OAuth callback and returns the standard Bearer JWT session response. |
-| `GET` | `/api/auth/me` | Customer token | Returns the authenticated Soibi profile, including role. |
+| `GET` | `/api/auth/me` | Customer token | Returns the authenticated Aleva profile, including role. |
 | `PATCH` | `/api/auth/me` | Customer token | Updates one or more profile contact fields (`fullName`, `phone`, `preferredContactMethod`, `country`, `state`, `city`, `address`). Email and account identifiers are not editable here. |
 
 ## Products
@@ -294,7 +296,7 @@ Create or update a variant. All fields are optional for creation because databas
 {
   "sizeLabel": "42",
   "sizeValue": 42,
-  "sku": "SOIBI-LOAFER-42-BROWN",
+  "sku": "Aleva-LOAFER-42-BROWN",
   "priceAdjustment": 5000,
   "colorId": "00000000-0000-0000-0000-000000000000",
   "isAvailable": true,
@@ -450,7 +452,7 @@ Submit a contact form:
 
 | Method | Route | Auth | Purpose / usage |
 | --- | --- | --- | --- |
-| `POST` | `/api/academy/register` | Public | Submits a Soibi Academy application. |
+| `POST` | `/api/academy/register` | Public | Submits a Aleva Academy application. |
 | `GET` | `/api/admin/academy/applications` | Admin/Super Admin token | Returns all applications, newest first. |
 | `GET` | `/api/admin/academy/applications/:id` | Admin/Super Admin token | Returns one application. |
 
@@ -541,7 +543,7 @@ For guest quotes, `contactMethod` is not required. The guest's phone is taken fr
 }
 ```
 
-`guestName`, `guestEmail`, and `guestPhone` are used as the contact details in the internal notification email sent to Soibi.
+`guestName`, `guestEmail`, and `guestPhone` are used as the contact details in the internal notification email sent to Aleva.
 
 ### Quote item fields
 
@@ -642,7 +644,7 @@ Valid admin status transitions:
 
 ### Quote email notification
 
-After every quote submission — guest or authenticated — the existing internal notification email is sent to Soibi, and the customer confirmation email is sent when `notify_customer_on_quote` is enabled. The customer email includes the quote reference, current status, submitted items, available estimated total, and a `LIVE_URL/tracking/quote/:orderNumber` link. The internal email includes:
+After every quote submission — guest or authenticated — the existing internal notification email is sent to Aleva, and the customer confirmation email is sent when `notify_customer_on_quote` is enabled. The customer email includes the quote reference, current status, submitted items, available estimated total, and a `LIVE_URL/tracking/quote/:orderNumber` link. The internal email includes:
 
 - Customer name, email, phone, and preferred contact method
 - Quote reference number and status
@@ -826,7 +828,7 @@ Response:
   "data": {
     "submittedCartId": "00000000-0000-0000-0000-000000000000",
     "historyId": "00000000-0000-0000-0000-000000000001",
-    "orderNumber": "SOIBI-2026-C00001",
+    "orderNumber": "Aleva-2026-C00001",
     "newActiveCartId": "00000000-0000-0000-0000-000000000002"
   }
 }
@@ -863,7 +865,7 @@ Transaction begins:
   6. New empty active cart created
 Transaction committed
         ↓
-Internal notification email sent to Soibi (fire-and-forget)
+Internal notification email sent to Aleva (fire-and-forget)
         ↓
 Customer immediately has a new empty active cart
 ```
@@ -901,13 +903,9 @@ Customer immediately has a new empty active cart
 
 ### Cart email notification
 
-After every successful cart submission, the existing internal notification email is sent to Soibi and the customer confirmation email is sent when `notify_customer_on_cart` is enabled. For authenticated orders, the customer email goes to the account email; for guest orders, it goes to `guestEmail` when supplied. The customer email includes the order number, current status, cart item snapshots, total, and a `LIVE_URL/tracking/cart/:orderNumber` link. The internal email includes the customer's name, email, phone, preferred contact method, all cart items with snapshots, the order total, and an `ADMIN_URL` dashboard link. Delivery is non-blocking and cannot undo the submitted cart.
+After every successful cart submission, the existing internal notification email is sent to Aleva and the customer confirmation email is sent when `notify_customer_on_cart` is enabled. For authenticated orders, the customer email goes to the account email; for guest orders, it goes to `guestEmail` when supplied. The customer email includes the order number, current status, cart item snapshots, total, and a `LIVE_URL/tracking/cart/:orderNumber` link. The internal email includes the customer's name, email, phone, preferred contact method, all cart items with snapshots, the order total, and an `ADMIN_URL` dashboard link. Delivery is non-blocking and cannot undo the submitted cart.
 
 ## Order administration, tracking, payments, and notifications
-
-Apply migrations `011_product_draft_nullable_fields.sql`, `012_order_numbers_payment_settings.sql`, and `013_order_fulfillment_and_cart_item_variant_snapshot.sql` in numeric order before using these endpoints.
-
-All endpoints retain the standard response envelope: `{ "success": true, "message": "...", "data": {} }`.
 
 ### Admin cart orders
 
@@ -1130,6 +1128,88 @@ Public product responses and existing admin product responses now include an ord
 ```
 
 Measurements are display guidance only and are separate from variants. Existing variants continue to represent selectable size, color, SKU, availability, and price-adjustment data.
+
+## Studio services, moods, and inspirations
+
+Studio image endpoints use the existing external-upload convention: upload images through the configured media provider, then send the resulting URL and public ID to the API.
+
+Public endpoints:
+
+- `GET /api/studio/services` lists active services; `GET /api/studio/services/:slug` retrieves one active service.
+- `GET /api/studio/services/:slug/inspirations` lists active inspirations attached to that service, including their active moods.
+- `GET /api/studio/moods` lists active, globally reusable moods.
+
+Admin endpoints under `/api/admin/studio` require an admin or super-admin token. `GET` and `POST /services`, plus `PATCH /services/:id`, manage services. The equivalent `/moods` routes manage globally reusable moods. `GET` and `POST /inspirations`, plus `PATCH /inspirations/:id`, manage inspirations. Service and mood associations are set with `serviceIds` and `moodIds`. Deactivate records with `isActive: false` to retain stable IDs for future references.
+
+Inspirations use `kind: "photo_inspiration"` or `kind: "makeup_look"`. `price` is optional; only makeup looks can have a price. Service and inspiration image uploads are represented by their image URL and provider public ID. Apply migration `031_studio_services_moods_inspirations.sql` through the normal migration process before using these endpoints.
+
+### Studio availability
+
+Availability is configured studio-wide using local calendar dates and 24-hour `HH:mm` times. `STUDIO_TIME_ZONE` controls the local cutoff for past dates and same-day slots, defaulting to `Africa/Lagos`. No weekday is closed by default. Public availability requires an inclusive date range and returns only future dates and open slots that have not started. Admins can create one date at a time, bulk-create explicit dates or a date range (optionally restricted by weekdays, where Sunday is `0`), update dates, add slots, and edit or close/reopen slots.
+
+- `GET /api/studio/availability?from=YYYY-MM-DD&to=YYYY-MM-DD`
+- `GET /api/admin/studio/availability?from=YYYY-MM-DD&to=YYYY-MM-DD&isOpen=true|false`
+- `POST /api/admin/studio/availability/dates`
+- `POST /api/admin/studio/availability/bulk`
+- `PATCH /api/admin/studio/availability/dates/:id`
+- `POST /api/admin/studio/availability/dates/:id/slots`
+- `PATCH /api/admin/studio/availability/slots/:id`
+
+Bulk creation skips dates that already have an availability record and reports created and skipped counts. Slot intervals on a date cannot overlap. The booking submission flow enforces the two-bookings-per-calendar-date limit; availability slots do not have separate capacity counters. Apply migration `032_studio_availability.sql` after migration 031.
+
+### Studio booking drafts and submission
+
+Studio booking endpoints require an authenticated customer token. Drafts are owned by the customer account, can be retrieved from another device through the draft list, and are separate from submitted bookings. Draft updates accept the selected `serviceId`, `inspirationIds`, `availabilityDateId`, `availabilitySlotId`, `preferredLocation`, `numberOfPeople`, `specialRequests`, and `additionalNotes` as progressive fields.
+
+- `GET /api/studio/bookings/drafts` lists the authenticated customer's drafts.
+- `POST /api/studio/bookings/drafts` creates a draft.
+- `GET /api/studio/bookings/drafts/:id` retrieves an owned draft.
+- `PATCH /api/studio/bookings/drafts/:id` updates an owned draft.
+- `POST /api/studio/bookings/drafts/:id/submit` validates and submits the draft.
+- `GET /api/studio/bookings/:id` retrieves an owned submitted booking.
+- `GET /api/studio/bookings` lists the authenticated customer's submitted booking history.
+
+Submission changes status to `pending_review`. It revalidates the active service, open date and slot, service-linked active inspirations, required session location and attendee count, and the two-bookings-per-local-calendar-date limit. If a service has a configured duration, its selected slot must be at least that long. Availability edits and submissions lock the date before the slot; an advisory transaction lock also serializes capacity by calendar date. A unique partial index prevents a slot from being claimed by two submitted bookings. Submitted schedules and makeup-look prices are stored as snapshots. Apply migration `033_studio_bookings.sql` after migration 032.
+
+Admin and super-admin booking management endpoints are under `/api/admin/studio`:
+
+- `GET /bookings` lists submitted bookings and supports `status`, `serviceId`, `date`, `from`, `to`, and `q` filters. Search checks booking ID, customer name, and email.
+- `GET /bookings/:id` retrieves one submitted booking with customer, service, inspiration, price snapshot, session, and schedule details.
+- `PATCH /bookings/:id/status` updates a submitted booking status with `{ "status": "in_progress" }`.
+
+Supported submitted statuses are `pending_review` (initial), `in_progress`, and `completed`. Admin updates accept these values without imposing transition rules. There are no confirmation, cancellation, or payment statuses. Customers use `GET /api/studio/bookings` and `GET /api/studio/bookings/:id` for their own submitted history and details; ownership is enforced on each query. Apply migration `034_studio_booking_statuses.sql` after migration 033.
+
+### Studio booking galleries
+
+Gallery endpoints are admin-only and live under `/api/admin/studio/galleries`. Images are uploaded through the existing media-provider workflow; these endpoints register provider URLs and public IDs. `draft` galleries are private, `available` galleries are prepared for future customer access, and `archived` galleries are hidden. This task does not add customer gallery routes.
+
+- `GET /api/admin/studio/galleries?status=&bookingId=&q=` lists galleries and customer/booking summaries.
+- `POST /api/admin/studio/galleries` creates one gallery for a submitted booking using `{ "bookingId": "...", "title": "..." }`.
+- `GET /api/admin/studio/galleries/:id` retrieves booking details, originals, and edited photos.
+- `PATCH /api/admin/studio/galleries/:id` updates its title or status.
+- `POST /api/admin/studio/galleries/:id/photos` adds multiple original photographs.
+- `DELETE /api/admin/studio/galleries/:id/photos/:photoId` removes an original and any linked edit records.
+- `POST /api/admin/studio/galleries/:id/edits` adds an edited photograph, optionally linked to an original.
+- `PATCH /api/admin/studio/galleries/:id/edits/:editId` replaces an edited image or updates its original association/caption.
+- `DELETE /api/admin/studio/galleries/:id/edits/:editId` removes an edited photograph.
+
+Originals and edited photographs use separate tables. Gallery ownership/customer identity is derived through the booking foreign key; no duplicate customer or booking records are stored. Apply migration `035_studio_booking_galleries.sql` after migration 034.
+
+### Customer gallery access and photo selection
+
+Customer gallery routes require an authenticated customer token and only return galleries in `available` status linked through the customer's own submitted booking. Gallery details include original photos, selection state, edited photographs, and booking context. `PUT` replaces the editable selection set; `POST .../selections/submit` finalizes it once. Submitted selections cannot be changed by the customer; no reopening endpoint exists.
+
+- `GET /api/studio/galleries` lists the customer's available galleries.
+- `GET /api/studio/galleries/:id` retrieves one owned, available gallery with originals and edits.
+- `PUT /api/studio/galleries/:id/selections` replaces draft selections using `{ "photoIds": ["..."] }`.
+- `POST /api/studio/galleries/:id/selections/submit` finalizes the current selection set.
+
+Admin gallery details include `isSelected` on each original and `selectionSubmittedAt` for the finalization state. Migration `036_studio_gallery_selections.sql` stores selections against gallery/original-photo pairs. Images are returned through the existing media-provider URL convention; provider-level asset privacy and delivery are controlled by the configured media provider.
+
+Apply migrations `011_product_draft_nullable_fields.sql`, `012_order_numbers_payment_settings.sql`, and `013_order_fulfillment_and_cart_item_variant_snapshot.sql` in numeric order before using these endpoints.
+
+All endpoints retain the standard response envelope: `{ "success": true, "message": "...", "data": {} }`.
+
 
 ### Pxxl
 

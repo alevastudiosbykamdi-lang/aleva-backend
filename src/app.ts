@@ -1,4 +1,5 @@
 import express from 'express';
+import { readFileSync } from 'node:fs';
 import helmet from 'helmet';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
@@ -41,6 +42,9 @@ import blogRoutes from './routes/blog.routes.js';
 import adminBlogRoutes from './routes/admin-blog.routes.js';
 import paystackRoutes from './routes/paystack.routes.js';
 import mobileUploadSessionRoutes from './routes/mobile-upload-session.routes.js';
+import studioRoutes from './routes/studio.routes.js';
+import adminStudioRoutes from './routes/admin-studio.routes.js';
+const openapi = JSON.parse(readFileSync(new URL('./config/openapi.json', import.meta.url), 'utf8')) as Record<string, unknown>;
 const app = express();
 
 // ─── Security ─────────────────────────────────────────────────────────────────
@@ -66,6 +70,22 @@ app.use(cookieParser(env.googleOAuthStateSecret));
 
 // ─── Logging ──────────────────────────────────────────────────────────────────
 app.use(requestLogger);
+
+// Interactive API reference. The OpenAPI document is also available directly
+// for clients and tooling at /api/docs.json.
+app.get('/api/docs.json', (_req, res) => {
+  res.json(openapi);
+});
+app.get('/api/docs', (_req, res) => {
+  // Helmet's default CSP blocks Swagger UI's hosted assets; relax it only for
+  // this documentation page while keeping the rest of the application policy.
+  res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline' https://unpkg.com; script-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: https://unpkg.com; connect-src 'self'");
+  res.type('html').send(`<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aleva Backend API</title><link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css"></head>
+<body><div id="swagger-ui"></div><script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+<script>SwaggerUIBundle({url:'/api/docs.json',dom_id:'#swagger-ui',deepLinking:true,persistAuthorization:true});</script></body></html>`);
+});
 
 // ─── Routes ───────────────────────────────────────────────────────────────────
 app.use('/api', healthRoutes);
@@ -101,6 +121,8 @@ app.use('/api/admin/analytics', adminAnalyticsRoutes);
 app.use('/api/tracking', trackingRoutes);
 app.use('/api/payments/paystack', paystackRoutes);
 app.use('/api/checkout/mobile-sessions', mobileUploadSessionRoutes);
+app.use('/api/studio', studioRoutes);
+app.use('/api/admin/studio', adminStudioRoutes);
 
 // ─── Error Handling ───────────────────────────────────────────────────────────
 app.use(notFound);

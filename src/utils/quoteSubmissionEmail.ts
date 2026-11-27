@@ -147,7 +147,7 @@ export function buildQuoteSubmissionEmail(data: QuoteSubmissionEmailData): strin
   `;
 
   return emailShell({
-    title: 'New Quote Submission — Soibi',
+    title: 'New Quote Submission — Aleva',
     heading: 'New Quote Submission',
     badgeLabel: data.isGuest ? 'Guest Quote Request' : 'Customer Quote Request',
     bodyHtml,

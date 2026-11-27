@@ -2,8 +2,8 @@ import { BRAND, emailShell } from './emailBrand.js';
 
 export function buildAuthCodeEmail(code: string): string {
   return emailShell({
-    title: 'Your Soibi sign-in code',
-    heading: 'Sign in to Soibi',
+    title: 'Your Aleva sign-in code',
+    heading: 'Sign in to Aleva',
     badgeLabel: 'Secure sign-in',
     bodyHtml: `
       <p style="margin:0 0 20px;font-size:15px;color:${BRAND.black};font-family:Arial,sans-serif;line-height:1.6;">

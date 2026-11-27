@@ -28,12 +28,12 @@ async function sendContactEmails(submission: ContactSubmission): Promise<void> {
   const emails: Promise<void>[] = [];
   if (settings.notifyAdminOnContact) emails.push(sendEmail({
       to: settings.notificationEmail,
-      subject: 'New Contact Submission — Soibi',
+      subject: 'New Contact Submission — Aleva',
       html: buildAdminContactEmail(submission),
     }));
   if (settings.notifyCustomerOnContact) emails.push(sendEmail({
       to: submission.email,
-      subject: 'Message Received — Soibi',
+      subject: 'Message Received — Aleva',
       html: buildCustomerContactEmail(submission.name, submission.subject),
     }));
   const results = await Promise.allSettled(emails);

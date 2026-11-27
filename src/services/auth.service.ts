@@ -105,7 +105,7 @@ export async function verifyEmailLoginCode(email: string, code: string): Promise
       user = await createProfile({
         email,
         passwordHash: null,
-        fullName: email.split('@')[0] || 'Soibi customer',
+        fullName: email.split('@')[0] || 'Aleva customer',
       });
     } catch (error: unknown) {
       if (!isUniqueViolation(error)) throw error;

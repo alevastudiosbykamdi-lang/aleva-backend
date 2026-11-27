@@ -1,0 +1,64 @@
+export type StudioGalleryStatus = 'draft' | 'available' | 'archived';
+
+export interface StudioGalleryPhoto {
+  id: string;
+  imageUrl: string;
+  imagePublicId: string;
+  caption: string | null;
+  sortOrder: number;
+  isSelected: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+export interface StudioGalleryEdit {
+  id: string;
+  originalPhotoId: string | null;
+  imageUrl: string;
+  imagePublicId: string;
+  caption: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+export interface StudioBookingGallerySummary {
+  id: string;
+  bookingId: string;
+  status: StudioGalleryStatus;
+  selectionSubmittedAt: string | null;
+  title: string | null;
+  customer: { id: string; fullName: string; email: string };
+  service: { id: string; name: string } | null;
+  bookingDate: string;
+  createdAt: string;
+  updatedAt: string;
+  originalPhotoCount: number;
+  editedPhotoCount: number;
+}
+export interface StudioBookingGallery extends StudioBookingGallerySummary {
+  customer: { id: string; fullName: string; email: string; phone: string | null };
+  service: { id: string; name: string; slug: string } | null;
+  bookingTime: { startTime: string; endTime: string };
+  originalPhotos: StudioGalleryPhoto[];
+  editedPhotos: StudioGalleryEdit[];
+}
+export interface CreateStudioBookingGalleryInput { bookingId: string; title?: string | null }
+export interface UpdateStudioBookingGalleryInput { title?: string | null; status?: StudioGalleryStatus }
+export interface CreateStudioGalleryPhotoInput {
+  imageUrl: string;
+  imagePublicId: string;
+  caption?: string | null;
+  sortOrder?: number;
+}
+export interface CreateStudioGalleryEditInput {
+  imageUrl: string;
+  imagePublicId: string;
+  originalPhotoId?: string | null;
+  caption?: string | null;
+}
+export interface UpdateStudioGalleryEditInput {
+  imageUrl?: string;
+  imagePublicId?: string;
+  originalPhotoId?: string | null;
+  caption?: string | null;
+}
+export interface StudioGalleryFilters { status?: StudioGalleryStatus; bookingId?: string; q?: string }
+export interface CustomerStudioGallerySelectionInput { photoIds: string[] }

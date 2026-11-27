@@ -43,7 +43,7 @@ export function buildAdminContactEmail(data: {
   `;
 
   return emailShell({
-    title: 'New Contact Submission — Soibi',
+    title: 'New Contact Submission — Aleva',
     heading: 'New Contact Message',
     badgeLabel: 'Contact Form',
     bodyHtml,
@@ -95,9 +95,9 @@ export function buildAdminAcademyEmail(data: {
   `;
 
   return emailShell({
-    title: 'New Academy Application — Soibi',
+    title: 'New Academy Application — Aleva',
     heading: 'New Academy Application',
-    badgeLabel: 'Soibi Academy',
+    badgeLabel: 'Aleva Academy',
     bodyHtml,
   });
 }

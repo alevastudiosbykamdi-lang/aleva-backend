@@ -1,4 +1,4 @@
-// Customer-facing email templates for Soibi.
+// Customer-facing email templates for Aleva.
 // These are sent to the customer, not to the admin.
 
 import {
@@ -188,7 +188,7 @@ export function buildCustomerQuoteEmail(data: CustomerQuoteEmailData): string {
   `;
 
   return customerEmailShell({
-    title: 'Quote Received — Soibi',
+    title: 'Quote Received — Aleva',
     heading: 'Quote Received',
     badgeLabel: data.isGuest ? 'Guest Quote' : 'Your Quote',
     bodyHtml,
@@ -214,7 +214,7 @@ export function buildCustomerCartEmail(data: CustomerCartEmailData): string {
   const bodyHtml = `
     <p style="margin:0 0 24px;font:15px/1.7 Arial,Helvetica,sans-serif;color:${BRAND.black};">
       Hi ${val(data.customerName)},<br /><br />
-      Thank you for choosing Soibi Fashion. Your order has been received, and our team will be in touch shortly.
+      Thank you for choosing Aleva. Your order has been received, and our team will be in touch shortly.
     </p>
     ${customerOrderSummaryBlock({
       orderNumber: data.orderNumber,
@@ -243,7 +243,7 @@ export function buildCustomerCartEmail(data: CustomerCartEmailData): string {
   `;
 
   return customerEmailShell({
-    title: 'Order Confirmation — Soibi Fashion',
+    title: 'Order Confirmation — Aleva',
     heading: 'Order Confirmed',
     badgeLabel: 'Your Order',
     bodyHtml,
@@ -265,7 +265,7 @@ const STATUS_MESSAGES: Record<string, string> = {
   confirmed: 'Congratulations, your order has been confirmed.',
   processing: 'Congratulations, your order is being processed.',
   shipped: 'Congratulations, your order is being shipped.',
-  completed: 'Your order has been completed. Thank you for choosing Soibi!',
+  completed: 'Your order has been completed. Thank you for choosing Aleva!',
   approved: 'Your quote has been approved. We will be in touch shortly.',
   reviewing: 'Your quote is currently being reviewed by our team.',
   cancelled: 'Your order has been cancelled. Please contact us if you have any questions.',
@@ -297,7 +297,7 @@ export function buildCustomerStatusEmail(data: CustomerStatusEmailData): string 
   `;
 
   return customerEmailShell({
-    title: `${data.orderType} Status Update — Soibi`,
+    title: `${data.orderType} Status Update — Aleva`,
     heading: `${data.orderType} Update`,
     badgeLabel: `Status: ${data.newStatus}`,
     bodyHtml,
@@ -329,7 +329,7 @@ export function buildCustomerPaymentEmail(data: {
     </p>`;
   const total = data.currency ? `${val(data.currency)} ${data.total.toLocaleString('en-NG')}` : formatPrice(data.total);
   return customerEmailShell({
-    title: `${data.title} — Soibi`, heading: data.title, badgeLabel: 'Payment Update',
+    title: `${data.title} — Aleva`, heading: data.title, badgeLabel: 'Payment Update',
     bodyHtml: `
       <p style="font:15px/1.7 Arial,sans-serif;color:${BRAND.black};">Hi ${val(data.customerName)},<br /><br />${data.message}</p>
       <p style="font:14px/1.7 Arial,sans-serif;color:${BRAND.black};"><strong>Order:</strong> ${val(data.orderNumber)}<br /><strong>Total:</strong> ${total}</p>
@@ -344,7 +344,7 @@ export function buildCustomerContactEmail(name: string, subject: string | null):
   const bodyHtml = `
     <p style="margin:0 0 24px 0;font-size:15px;color:${BRAND.black};font-family:Arial,sans-serif;line-height:1.6;">
       Hi ${val(name)},<br /><br />
-      Thank you for reaching out to Soibi. We have received your message
+      Thank you for reaching out to Aleva. We have received your message
       ${subject ? `regarding <strong>${subject}</strong>` : ''} and will get back to you as soon as possible.
     </p>
     <p style="margin:0;font-size:13px;color:#888;font-family:Arial,sans-serif;">
@@ -353,7 +353,7 @@ export function buildCustomerContactEmail(name: string, subject: string | null):
   `;
 
   return customerEmailShell({
-    title: 'Message Received — Soibi',
+    title: 'Message Received — Aleva',
     heading: 'Message Received',
     badgeLabel: 'Contact Confirmation',
     bodyHtml,
@@ -366,18 +366,18 @@ export function buildCustomerAcademyEmail(fullName: string): string {
   const bodyHtml = `
     <p style="margin:0 0 24px 0;font-size:15px;color:${BRAND.black};font-family:Arial,sans-serif;line-height:1.6;">
       Hi ${val(fullName)},<br /><br />
-      Thank you for applying to the Soibi Academy. We have received your application
+      Thank you for applying to Aleva Academy. We have received your application
       and will review it shortly. You will hear from us soon.
     </p>
     <p style="margin:0;font-size:13px;color:#888;font-family:Arial,sans-serif;">
-      We look forward to potentially welcoming you to the Soibi Academy family.
+      We look forward to potentially welcoming you to Aleva Academy family.
     </p>
   `;
 
   return customerEmailShell({
-    title: 'Application Received — Soibi Academy',
+    title: 'Application Received — Aleva Academy',
     heading: 'Application Received',
-    badgeLabel: 'Soibi Academy',
+    badgeLabel: 'Aleva Academy',
     bodyHtml,
   });
 }

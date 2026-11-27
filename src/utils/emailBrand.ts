@@ -1,4 +1,4 @@
-// Shared brand constants and HTML helpers for all Soibi notification emails.
+// Shared brand constants and HTML helpers for all Aleva notification emails.
 
 export const BRAND = {
   black: '#382B25',
@@ -75,10 +75,10 @@ export function emailShell(opts: {
           <tr>
             <td align="center" class="email-card"
                 style="background-color:${BRAND.offWhite};padding:40px 40px 32px;border-bottom:1px solid ${BRAND.gray};">
-              <img src="${BRAND.logoUrl}" alt="Soibi" width="130"
+              <img src="${BRAND.logoUrl}" alt="Aleva" width="130"
                    style="width:130px;max-width:130px;height:auto;display:block;margin:0 auto 20px;" />
               <p style="margin:0 0 8px;font-size:10px;letter-spacing:4px;text-transform:uppercase;color:${BRAND.brown};font-family:Arial,sans-serif;">
-                THE SOIBI FASHION
+                ALEVA
               </p>
               <h1 class="header-title"
                   style="margin:0;font-size:26px;font-weight:400;color:${BRAND.black};font-family:Georgia,'Times New Roman',serif;letter-spacing:0.5px;">
@@ -113,7 +113,7 @@ export function emailShell(opts: {
             <td align="center"
                 style="padding:28px 40px;background:${BRAND.offWhite};border-top:1px solid ${BRAND.gray};">
               <p style="margin:0 0 4px 0;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:${BRAND.gold};font-family:Arial,sans-serif;">
-                Soibi
+                Aleva
               </p>
               <p style="margin:0;font-size:11px;color:#aaa;font-family:Arial,sans-serif;">
                 This is an internal notification. Do not reply to this email.

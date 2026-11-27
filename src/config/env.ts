@@ -9,6 +9,7 @@ function requireEnv(key: string): string {
 export const env = {
   port: parseInt(process.env['PORT'] ?? '5000', 10),
   nodeEnv: process.env['NODE_ENV'] ?? 'development',
+  studioTimeZone: process.env['STUDIO_TIME_ZONE'] ?? 'Africa/Lagos',
 
   databaseUrl: requireEnv('DATABASE_URL'),
   databaseSsl: process.env['DATABASE_SSL'] === 'true',
@@ -28,7 +29,7 @@ export const env = {
 
   resendApiKey: requireEnv('RESEND_API_KEY'),
   resendFromEmail: requireEnv('RESEND_FROM_EMAIL'),
-  notificationEmail: process.env['NOTIFICATION_EMAIL'] ?? 'thesoibifashion@gmail.com',
+  notificationEmail: process.env['NOTIFICATION_EMAIL'] ?? '',
 
   paystackSecretKey: requireEnv('PAYSTACK_SECRET_KEY'),
 
